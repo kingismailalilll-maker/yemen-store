@@ -1,23 +1,20 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
-  version: 0.1.0
+  version: 0.2.0
   description: Yemen Store API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
   - name: products
-    description: Product operations
   - name: categories
-    description: Category operations
   - name: orders
-    description: Order operations
   - name: admin
-    description: Admin operations
+  - name: reviews
+  - name: reports
+  - name: users
 
 paths:
   /healthz:
@@ -37,7 +34,6 @@ paths:
     get:
       operationId: listCategories
       tags: [categories]
-      summary: List all categories
       responses:
         "200":
           description: List of categories
@@ -50,7 +46,6 @@ paths:
     post:
       operationId: createCategory
       tags: [categories]
-      summary: Create a category (admin only)
       requestBody:
         required: true
         content:
@@ -59,19 +54,16 @@ paths:
               $ref: "#/components/schemas/CreateCategoryBody"
       responses:
         "201":
-          description: Created category
+          description: Created
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Category"
-        "401":
-          description: Unauthorized
 
   /categories/{id}:
     put:
       operationId: updateCategory
       tags: [categories]
-      summary: Update a category (admin only)
       parameters:
         - name: id
           in: path
@@ -86,7 +78,7 @@ paths:
               $ref: "#/components/schemas/CreateCategoryBody"
       responses:
         "200":
-          description: Updated category
+          description: Updated
           content:
             application/json:
               schema:
@@ -94,7 +86,6 @@ paths:
     delete:
       operationId: deleteCategory
       tags: [categories]
-      summary: Delete a category (admin only)
       parameters:
         - name: id
           in: path
@@ -109,7 +100,6 @@ paths:
     get:
       operationId: listProducts
       tags: [products]
-      summary: List all products
       parameters:
         - name: categoryId
           in: query
@@ -123,6 +113,14 @@ paths:
           in: query
           schema:
             type: boolean
+        - name: pending
+          in: query
+          schema:
+            type: boolean
+        - name: sellerId
+          in: query
+          schema:
+            type: string
       responses:
         "200":
           description: List of products
@@ -135,7 +133,6 @@ paths:
     post:
       operationId: createProduct
       tags: [products]
-      summary: Create a product (admin only)
       requestBody:
         required: true
         content:
@@ -144,19 +141,45 @@ paths:
               $ref: "#/components/schemas/CreateProductBody"
       responses:
         "201":
-          description: Created product
+          description: Created
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Product"
-        "401":
-          description: Unauthorized
+
+  /products/featured:
+    get:
+      operationId: getFeaturedProducts
+      tags: [products]
+      responses:
+        "200":
+          description: Featured products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  /products/my:
+    get:
+      operationId: getMyProducts
+      tags: [products]
+      summary: Get my submitted products (authenticated)
+      responses:
+        "200":
+          description: My products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
 
   /products/{id}:
     get:
       operationId: getProduct
       tags: [products]
-      summary: Get a single product
       parameters:
         - name: id
           in: path
@@ -165,7 +188,7 @@ paths:
             type: integer
       responses:
         "200":
-          description: Product details
+          description: Product
           content:
             application/json:
               schema:
@@ -173,7 +196,6 @@ paths:
     put:
       operationId: updateProduct
       tags: [products]
-      summary: Update a product (admin only)
       parameters:
         - name: id
           in: path
@@ -188,7 +210,7 @@ paths:
               $ref: "#/components/schemas/CreateProductBody"
       responses:
         "200":
-          description: Updated product
+          description: Updated
           content:
             application/json:
               schema:
@@ -196,7 +218,224 @@ paths:
     delete:
       operationId: deleteProduct
       tags: [products]
-      summary: Delete a product (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /products/{id}/approve:
+    post:
+      operationId: approveProduct
+      tags: [products]
+      summary: Approve a pending product (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /reviews/{productId}:
+    get:
+      operationId: listReviews
+      tags: [reviews]
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Reviews list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Review"
+    post:
+      operationId: createReview
+      tags: [reviews]
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateReviewBody"
+      responses:
+        "201":
+          description: Created review
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+
+  /reviews/delete/{id}:
+    delete:
+      operationId: deleteReview
+      tags: [reviews]
+      summary: Delete a review (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /reports:
+    get:
+      operationId: listReports
+      tags: [reports]
+      summary: List all reports (admin only)
+      responses:
+        "200":
+          description: Reports list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Report"
+    post:
+      operationId: createReport
+      tags: [reports]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateReportBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Report"
+
+  /reports/{id}/resolve:
+    post:
+      operationId: resolveReport
+      tags: [reports]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Resolved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Report"
+
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List all users (admin only)
+      responses:
+        "200":
+          description: Users list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserProfile"
+
+  /users/me:
+    get:
+      operationId: getMe
+      tags: [users]
+      summary: Get current user profile
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /users/{id}/verify:
+    post:
+      operationId: verifyUser
+      tags: [users]
+      summary: Verify/unverify a user (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserBody"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /users/{id}/ban:
+    post:
+      operationId: banUser
+      tags: [users]
+      summary: Ban/unban a user (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserBody"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /users/{id}:
+    delete:
+      operationId: deleteUser
+      tags: [users]
+      summary: Delete a user and all their data (admin only)
       parameters:
         - name: id
           in: path
@@ -211,10 +450,9 @@ paths:
     get:
       operationId: listOrders
       tags: [orders]
-      summary: List orders (admin sees all, user sees own)
       responses:
         "200":
-          description: List of orders
+          description: Orders
           content:
             application/json:
               schema:
@@ -224,7 +462,6 @@ paths:
     post:
       operationId: createOrder
       tags: [orders]
-      summary: Create an order (authenticated users)
       requestBody:
         required: true
         content:
@@ -233,7 +470,7 @@ paths:
               $ref: "#/components/schemas/CreateOrderBody"
       responses:
         "201":
-          description: Created order
+          description: Created
           content:
             application/json:
               schema:
@@ -243,7 +480,6 @@ paths:
     get:
       operationId: getOrder
       tags: [orders]
-      summary: Get a single order
       parameters:
         - name: id
           in: path
@@ -252,7 +488,7 @@ paths:
             type: integer
       responses:
         "200":
-          description: Order details
+          description: Order
           content:
             application/json:
               schema:
@@ -260,7 +496,6 @@ paths:
     put:
       operationId: updateOrderStatus
       tags: [orders]
-      summary: Update order status (admin only)
       parameters:
         - name: id
           in: path
@@ -275,7 +510,7 @@ paths:
               $ref: "#/components/schemas/UpdateOrderStatusBody"
       responses:
         "200":
-          description: Updated order
+          description: Updated
           content:
             application/json:
               schema:
@@ -285,10 +520,9 @@ paths:
     get:
       operationId: getAdminStats
       tags: [admin]
-      summary: Get dashboard stats (admin only)
       responses:
         "200":
-          description: Dashboard stats
+          description: Stats
           content:
             application/json:
               schema:
@@ -298,7 +532,6 @@ paths:
     get:
       operationId: getRecentOrders
       tags: [admin]
-      summary: Get recent orders (admin only)
       responses:
         "200":
           description: Recent orders
@@ -309,21 +542,6 @@ paths:
                 items:
                   $ref: "#/components/schemas/Order"
 
-  /products/featured:
-    get:
-      operationId: getFeaturedProducts
-      tags: [products]
-      summary: Get featured products for homepage
-      responses:
-        "200":
-          description: Featured products
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Product"
-
 components:
   schemas:
     HealthStatus:
@@ -331,8 +549,7 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
     Category:
       type: object
@@ -349,10 +566,7 @@ components:
           type: string
         createdAt:
           type: string
-      required:
-        - id
-        - name
-        - nameAr
+      required: [id, name, nameAr]
 
     CreateCategoryBody:
       type: object
@@ -365,9 +579,7 @@ components:
           type: string
         imageUrl:
           type: string
-      required:
-        - name
-        - nameAr
+      required: [name, nameAr]
 
     Product:
       type: object
@@ -404,16 +616,21 @@ components:
           type: boolean
         active:
           type: boolean
+        approved:
+          type: boolean
+        sellerId:
+          type: string
+        sellerEmail:
+          type: string
+        sellerName:
+          type: string
+        avgRating:
+          type: number
+        reviewCount:
+          type: integer
         createdAt:
           type: string
-      required:
-        - id
-        - name
-        - nameAr
-        - price
-        - stock
-        - featured
-        - active
+      required: [id, name, nameAr, price, stock, featured, active, approved]
 
     CreateProductBody:
       type: object
@@ -444,11 +661,107 @@ components:
           type: boolean
         active:
           type: boolean
-      required:
-        - name
-        - nameAr
-        - price
-        - stock
+      required: [name, nameAr, price, stock]
+
+    Review:
+      type: object
+      properties:
+        id:
+          type: integer
+        productId:
+          type: integer
+        userId:
+          type: string
+        userEmail:
+          type: string
+        userName:
+          type: string
+        rating:
+          type: integer
+        comment:
+          type: string
+        createdAt:
+          type: string
+      required: [id, productId, userId, rating]
+
+    CreateReviewBody:
+      type: object
+      properties:
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: string
+      required: [rating]
+
+    Report:
+      type: object
+      properties:
+        id:
+          type: integer
+        productId:
+          type: integer
+        userId:
+          type: string
+        userEmail:
+          type: string
+        reason:
+          type: string
+        details:
+          type: string
+        resolved:
+          type: boolean
+        createdAt:
+          type: string
+      required: [id, productId, userId, reason, resolved]
+
+    CreateReportBody:
+      type: object
+      properties:
+        productId:
+          type: integer
+        reason:
+          type: string
+        details:
+          type: string
+      required: [productId, reason]
+
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+        clerkId:
+          type: string
+        email:
+          type: string
+        name:
+          type: string
+        imageUrl:
+          type: string
+        verified:
+          type: boolean
+        banned:
+          type: boolean
+        role:
+          type: string
+        createdAt:
+          type: string
+        lastSeenAt:
+          type: string
+        productCount:
+          type: integer
+        orderCount:
+          type: integer
+      required: [id, clerkId, email, verified, banned, role]
+
+    UpdateUserBody:
+      type: object
+      properties:
+        value:
+          type: boolean
+      required: [value]
 
     Order:
       type: object
@@ -480,12 +793,7 @@ components:
             $ref: "#/components/schemas/OrderItem"
         createdAt:
           type: string
-      required:
-        - id
-        - userId
-        - status
-        - totalAmount
-        - items
+      required: [id, userId, status, totalAmount, items]
 
     OrderItem:
       type: object
@@ -504,11 +812,7 @@ components:
           type: integer
         price:
           type: number
-      required:
-        - id
-        - productId
-        - quantity
-        - price
+      required: [id, productId, quantity, price]
 
     CreateOrderBody:
       type: object
@@ -532,15 +836,8 @@ components:
                 type: integer
               quantity:
                 type: integer
-            required:
-              - productId
-              - quantity
-      required:
-        - customerName
-        - phone
-        - address
-        - city
-        - items
+            required: [productId, quantity]
+      required: [customerName, phone, address, city, items]
 
     UpdateOrderStatusBody:
       type: object
@@ -548,8 +845,7 @@ components:
         status:
           type: string
           enum: [pending, confirmed, processing, shipped, delivered, cancelled]
-      required:
-        - status
+      required: [status]
 
     AdminStats:
       type: object
@@ -566,10 +862,10 @@ components:
           type: integer
         recentOrdersCount:
           type: integer
-      required:
-        - totalProducts
-        - totalOrders
-        - totalRevenue
-        - pendingOrders
-        - totalCategories
-        - recentOrdersCount
+        totalUsers:
+          type: integer
+        pendingProducts:
+          type: integer
+        totalReports:
+          type: integer
+      required: [totalProducts, totalOrders, totalRevenue, pendingOrders, totalCategories, recentOrdersCount, totalUsers, pendingProducts, totalReports]

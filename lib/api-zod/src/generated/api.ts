@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * Yemen Store API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import * as zod from "zod";
 
@@ -14,9 +14,6 @@ export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
 
-/**
- * @summary List all categories
- */
 export const ListCategoriesResponseItem = zod.object({
   id: zod.number(),
   name: zod.string(),
@@ -27,9 +24,6 @@ export const ListCategoriesResponseItem = zod.object({
 });
 export const ListCategoriesResponse = zod.array(ListCategoriesResponseItem);
 
-/**
- * @summary Create a category (admin only)
- */
 export const CreateCategoryBody = zod.object({
   name: zod.string(),
   nameAr: zod.string(),
@@ -37,9 +31,6 @@ export const CreateCategoryBody = zod.object({
   imageUrl: zod.string().optional(),
 });
 
-/**
- * @summary Update a category (admin only)
- */
 export const UpdateCategoryParams = zod.object({
   id: zod.coerce.number(),
 });
@@ -60,20 +51,16 @@ export const UpdateCategoryResponse = zod.object({
   createdAt: zod.string().optional(),
 });
 
-/**
- * @summary Delete a category (admin only)
- */
 export const DeleteCategoryParams = zod.object({
   id: zod.coerce.number(),
 });
 
-/**
- * @summary List all products
- */
 export const ListProductsQueryParams = zod.object({
   categoryId: zod.coerce.number().optional(),
   search: zod.coerce.string().optional(),
   featured: zod.coerce.boolean().optional(),
+  pending: zod.coerce.boolean().optional(),
+  sellerId: zod.coerce.string().optional(),
 });
 
 export const ListProductsResponseItem = zod.object({
@@ -92,13 +79,16 @@ export const ListProductsResponseItem = zod.object({
   stock: zod.number(),
   featured: zod.boolean(),
   active: zod.boolean(),
+  approved: zod.boolean(),
+  sellerId: zod.string().optional(),
+  sellerEmail: zod.string().optional(),
+  sellerName: zod.string().optional(),
+  avgRating: zod.number().optional(),
+  reviewCount: zod.number().optional(),
   createdAt: zod.string().optional(),
 });
 export const ListProductsResponse = zod.array(ListProductsResponseItem);
 
-/**
- * @summary Create a product (admin only)
- */
 export const CreateProductBody = zod.object({
   name: zod.string(),
   nameAr: zod.string(),
@@ -114,9 +104,63 @@ export const CreateProductBody = zod.object({
   active: zod.boolean().optional(),
 });
 
+export const GetFeaturedProductsResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  nameAr: zod.string(),
+  description: zod.string().optional(),
+  descriptionAr: zod.string().optional(),
+  price: zod.number(),
+  originalPrice: zod.number().optional(),
+  imageUrl: zod.string().optional(),
+  images: zod.array(zod.string()).optional(),
+  categoryId: zod.number().optional(),
+  categoryName: zod.string().optional(),
+  categoryNameAr: zod.string().optional(),
+  stock: zod.number(),
+  featured: zod.boolean(),
+  active: zod.boolean(),
+  approved: zod.boolean(),
+  sellerId: zod.string().optional(),
+  sellerEmail: zod.string().optional(),
+  sellerName: zod.string().optional(),
+  avgRating: zod.number().optional(),
+  reviewCount: zod.number().optional(),
+  createdAt: zod.string().optional(),
+});
+export const GetFeaturedProductsResponse = zod.array(
+  GetFeaturedProductsResponseItem,
+);
+
 /**
- * @summary Get a single product
+ * @summary Get my submitted products (authenticated)
  */
+export const GetMyProductsResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  nameAr: zod.string(),
+  description: zod.string().optional(),
+  descriptionAr: zod.string().optional(),
+  price: zod.number(),
+  originalPrice: zod.number().optional(),
+  imageUrl: zod.string().optional(),
+  images: zod.array(zod.string()).optional(),
+  categoryId: zod.number().optional(),
+  categoryName: zod.string().optional(),
+  categoryNameAr: zod.string().optional(),
+  stock: zod.number(),
+  featured: zod.boolean(),
+  active: zod.boolean(),
+  approved: zod.boolean(),
+  sellerId: zod.string().optional(),
+  sellerEmail: zod.string().optional(),
+  sellerName: zod.string().optional(),
+  avgRating: zod.number().optional(),
+  reviewCount: zod.number().optional(),
+  createdAt: zod.string().optional(),
+});
+export const GetMyProductsResponse = zod.array(GetMyProductsResponseItem);
+
 export const GetProductParams = zod.object({
   id: zod.coerce.number(),
 });
@@ -137,12 +181,15 @@ export const GetProductResponse = zod.object({
   stock: zod.number(),
   featured: zod.boolean(),
   active: zod.boolean(),
+  approved: zod.boolean(),
+  sellerId: zod.string().optional(),
+  sellerEmail: zod.string().optional(),
+  sellerName: zod.string().optional(),
+  avgRating: zod.number().optional(),
+  reviewCount: zod.number().optional(),
   createdAt: zod.string().optional(),
 });
 
-/**
- * @summary Update a product (admin only)
- */
 export const UpdateProductParams = zod.object({
   id: zod.coerce.number(),
 });
@@ -178,19 +225,217 @@ export const UpdateProductResponse = zod.object({
   stock: zod.number(),
   featured: zod.boolean(),
   active: zod.boolean(),
+  approved: zod.boolean(),
+  sellerId: zod.string().optional(),
+  sellerEmail: zod.string().optional(),
+  sellerName: zod.string().optional(),
+  avgRating: zod.number().optional(),
+  reviewCount: zod.number().optional(),
   createdAt: zod.string().optional(),
 });
 
-/**
- * @summary Delete a product (admin only)
- */
 export const DeleteProductParams = zod.object({
   id: zod.coerce.number(),
 });
 
 /**
- * @summary List orders (admin sees all, user sees own)
+ * @summary Approve a pending product (admin only)
  */
+export const ApproveProductParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ApproveProductResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  nameAr: zod.string(),
+  description: zod.string().optional(),
+  descriptionAr: zod.string().optional(),
+  price: zod.number(),
+  originalPrice: zod.number().optional(),
+  imageUrl: zod.string().optional(),
+  images: zod.array(zod.string()).optional(),
+  categoryId: zod.number().optional(),
+  categoryName: zod.string().optional(),
+  categoryNameAr: zod.string().optional(),
+  stock: zod.number(),
+  featured: zod.boolean(),
+  active: zod.boolean(),
+  approved: zod.boolean(),
+  sellerId: zod.string().optional(),
+  sellerEmail: zod.string().optional(),
+  sellerName: zod.string().optional(),
+  avgRating: zod.number().optional(),
+  reviewCount: zod.number().optional(),
+  createdAt: zod.string().optional(),
+});
+
+export const ListReviewsParams = zod.object({
+  productId: zod.coerce.number(),
+});
+
+export const ListReviewsResponseItem = zod.object({
+  id: zod.number(),
+  productId: zod.number(),
+  userId: zod.string(),
+  userEmail: zod.string().optional(),
+  userName: zod.string().optional(),
+  rating: zod.number(),
+  comment: zod.string().optional(),
+  createdAt: zod.string().optional(),
+});
+export const ListReviewsResponse = zod.array(ListReviewsResponseItem);
+
+export const CreateReviewParams = zod.object({
+  productId: zod.coerce.number(),
+});
+
+export const createReviewBodyRatingMax = 5;
+
+export const CreateReviewBody = zod.object({
+  rating: zod.number().min(1).max(createReviewBodyRatingMax),
+  comment: zod.string().optional(),
+});
+
+/**
+ * @summary Delete a review (admin only)
+ */
+export const DeleteReviewParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary List all reports (admin only)
+ */
+export const ListReportsResponseItem = zod.object({
+  id: zod.number(),
+  productId: zod.number(),
+  userId: zod.string(),
+  userEmail: zod.string().optional(),
+  reason: zod.string(),
+  details: zod.string().optional(),
+  resolved: zod.boolean(),
+  createdAt: zod.string().optional(),
+});
+export const ListReportsResponse = zod.array(ListReportsResponseItem);
+
+export const CreateReportBody = zod.object({
+  productId: zod.number(),
+  reason: zod.string(),
+  details: zod.string().optional(),
+});
+
+export const ResolveReportParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ResolveReportResponse = zod.object({
+  id: zod.number(),
+  productId: zod.number(),
+  userId: zod.string(),
+  userEmail: zod.string().optional(),
+  reason: zod.string(),
+  details: zod.string().optional(),
+  resolved: zod.boolean(),
+  createdAt: zod.string().optional(),
+});
+
+/**
+ * @summary List all users (admin only)
+ */
+export const ListUsersResponseItem = zod.object({
+  id: zod.number(),
+  clerkId: zod.string(),
+  email: zod.string(),
+  name: zod.string().optional(),
+  imageUrl: zod.string().optional(),
+  verified: zod.boolean(),
+  banned: zod.boolean(),
+  role: zod.string(),
+  createdAt: zod.string().optional(),
+  lastSeenAt: zod.string().optional(),
+  productCount: zod.number().optional(),
+  orderCount: zod.number().optional(),
+});
+export const ListUsersResponse = zod.array(ListUsersResponseItem);
+
+/**
+ * @summary Get current user profile
+ */
+export const GetMeResponse = zod.object({
+  id: zod.number(),
+  clerkId: zod.string(),
+  email: zod.string(),
+  name: zod.string().optional(),
+  imageUrl: zod.string().optional(),
+  verified: zod.boolean(),
+  banned: zod.boolean(),
+  role: zod.string(),
+  createdAt: zod.string().optional(),
+  lastSeenAt: zod.string().optional(),
+  productCount: zod.number().optional(),
+  orderCount: zod.number().optional(),
+});
+
+/**
+ * @summary Verify/unverify a user (admin only)
+ */
+export const VerifyUserParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const VerifyUserBody = zod.object({
+  value: zod.boolean(),
+});
+
+export const VerifyUserResponse = zod.object({
+  id: zod.number(),
+  clerkId: zod.string(),
+  email: zod.string(),
+  name: zod.string().optional(),
+  imageUrl: zod.string().optional(),
+  verified: zod.boolean(),
+  banned: zod.boolean(),
+  role: zod.string(),
+  createdAt: zod.string().optional(),
+  lastSeenAt: zod.string().optional(),
+  productCount: zod.number().optional(),
+  orderCount: zod.number().optional(),
+});
+
+/**
+ * @summary Ban/unban a user (admin only)
+ */
+export const BanUserParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const BanUserBody = zod.object({
+  value: zod.boolean(),
+});
+
+export const BanUserResponse = zod.object({
+  id: zod.number(),
+  clerkId: zod.string(),
+  email: zod.string(),
+  name: zod.string().optional(),
+  imageUrl: zod.string().optional(),
+  verified: zod.boolean(),
+  banned: zod.boolean(),
+  role: zod.string(),
+  createdAt: zod.string().optional(),
+  lastSeenAt: zod.string().optional(),
+  productCount: zod.number().optional(),
+  orderCount: zod.number().optional(),
+});
+
+/**
+ * @summary Delete a user and all their data (admin only)
+ */
+export const DeleteUserParams = zod.object({
+  id: zod.coerce.number(),
+});
+
 export const ListOrdersResponseItem = zod.object({
   id: zod.number(),
   userId: zod.string(),
@@ -224,9 +469,6 @@ export const ListOrdersResponseItem = zod.object({
 });
 export const ListOrdersResponse = zod.array(ListOrdersResponseItem);
 
-/**
- * @summary Create an order (authenticated users)
- */
 export const CreateOrderBody = zod.object({
   customerName: zod.string(),
   phone: zod.string(),
@@ -241,9 +483,6 @@ export const CreateOrderBody = zod.object({
   ),
 });
 
-/**
- * @summary Get a single order
- */
 export const GetOrderParams = zod.object({
   id: zod.coerce.number(),
 });
@@ -280,9 +519,6 @@ export const GetOrderResponse = zod.object({
   createdAt: zod.string().optional(),
 });
 
-/**
- * @summary Update order status (admin only)
- */
 export const UpdateOrderStatusParams = zod.object({
   id: zod.coerce.number(),
 });
@@ -330,9 +566,6 @@ export const UpdateOrderStatusResponse = zod.object({
   createdAt: zod.string().optional(),
 });
 
-/**
- * @summary Get dashboard stats (admin only)
- */
 export const GetAdminStatsResponse = zod.object({
   totalProducts: zod.number(),
   totalOrders: zod.number(),
@@ -340,11 +573,11 @@ export const GetAdminStatsResponse = zod.object({
   pendingOrders: zod.number(),
   totalCategories: zod.number(),
   recentOrdersCount: zod.number(),
+  totalUsers: zod.number(),
+  pendingProducts: zod.number(),
+  totalReports: zod.number(),
 });
 
-/**
- * @summary Get recent orders (admin only)
- */
 export const GetRecentOrdersResponseItem = zod.object({
   id: zod.number(),
   userId: zod.string(),
@@ -377,28 +610,3 @@ export const GetRecentOrdersResponseItem = zod.object({
   createdAt: zod.string().optional(),
 });
 export const GetRecentOrdersResponse = zod.array(GetRecentOrdersResponseItem);
-
-/**
- * @summary Get featured products for homepage
- */
-export const GetFeaturedProductsResponseItem = zod.object({
-  id: zod.number(),
-  name: zod.string(),
-  nameAr: zod.string(),
-  description: zod.string().optional(),
-  descriptionAr: zod.string().optional(),
-  price: zod.number(),
-  originalPrice: zod.number().optional(),
-  imageUrl: zod.string().optional(),
-  images: zod.array(zod.string()).optional(),
-  categoryId: zod.number().optional(),
-  categoryName: zod.string().optional(),
-  categoryNameAr: zod.string().optional(),
-  stock: zod.number(),
-  featured: zod.boolean(),
-  active: zod.boolean(),
-  createdAt: zod.string().optional(),
-});
-export const GetFeaturedProductsResponse = zod.array(
-  GetFeaturedProductsResponseItem,
-);

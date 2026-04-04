@@ -16,6 +16,11 @@ export const productsTable = pgTable("products", {
   stock: integer("stock").default(0).notNull(),
   featured: boolean("featured").default(false).notNull(),
   active: boolean("active").default(true).notNull(),
+  // Seller info
+  sellerId: text("seller_id"),
+  sellerEmail: text("seller_email"),
+  sellerName: text("seller_name"),
+  approved: boolean("approved").default(false).notNull(), // admin must approve
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

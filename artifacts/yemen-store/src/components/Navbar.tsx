@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { ShoppingCart, User, LogIn, LogOut, Settings } from "lucide-react";
+import { ShoppingCart, User, LogIn, LogOut, Store } from "lucide-react";
 import { useUser, useClerk, Show } from "@clerk/react";
 import { useCart } from "@/lib/cartContext";
 
@@ -9,7 +9,7 @@ export default function Navbar() {
   const { user } = useUser();
   const { signOut } = useClerk();
   const { totalItems } = useCart();
-  const [location, navigate] = useLocation();
+  const [, navigate] = useLocation();
 
   const isAdmin = user?.primaryEmailAddress?.emailAddress === ADMIN_EMAIL;
 
@@ -17,7 +17,7 @@ export default function Navbar() {
     <nav className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-border shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-5">
             <Link href="/" className="flex items-center gap-2">
               <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
                 <span className="text-white text-xs font-bold">ي</span>
@@ -29,13 +29,17 @@ export default function Navbar() {
                 المتجر
               </Link>
               <Show when="signed-in">
+                <Link href="/sell" className="text-sm font-medium text-foreground hover:text-primary transition-colors flex items-center gap-1">
+                  <Store size={14} />
+                  بيع منتجاتك
+                </Link>
                 <Link href="/orders" className="text-sm font-medium text-foreground hover:text-primary transition-colors">
                   طلباتي
                 </Link>
               </Show>
               {isAdmin && (
-                <Link href="/admin" className="text-sm font-medium text-secondary hover:text-secondary/80 transition-colors">
-                  لوحة التحكم
+                <Link href="/admin" className="text-sm font-bold text-secondary hover:text-secondary/80 transition-colors bg-secondary/10 px-3 py-1 rounded-lg">
+                  ⚙️ لوحة التحكم
                 </Link>
               )}
             </div>
@@ -60,10 +64,14 @@ export default function Navbar() {
 
             <Show when="signed-in">
               <div className="flex items-center gap-2">
-                <div className="hidden md:flex items-center gap-1.5 text-sm text-muted-foreground">
-                  <User size={16} />
-                  <span className="max-w-[120px] truncate">{user?.firstName || user?.primaryEmailAddress?.emailAddress}</span>
-                </div>
+                {user?.imageUrl ? (
+                  <img src={user.imageUrl} alt="" className="w-7 h-7 rounded-full object-cover hidden md:block" />
+                ) : (
+                  <div className="hidden md:flex items-center gap-1.5 text-sm text-muted-foreground">
+                    <User size={16} />
+                    <span className="max-w-[100px] truncate">{user?.firstName || user?.primaryEmailAddress?.emailAddress}</span>
+                  </div>
+                )}
                 <button
                   onClick={() => signOut({ redirectUrl: "/" })}
                   className="flex items-center gap-1 p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors"
@@ -74,6 +82,20 @@ export default function Navbar() {
               </div>
             </Show>
           </div>
+        </div>
+      </div>
+
+      {/* Mobile nav */}
+      <div className="md:hidden border-t border-border bg-white">
+        <div className="flex overflow-x-auto px-4 py-2 gap-4">
+          <Link href="/store" className="text-xs font-medium text-foreground hover:text-primary whitespace-nowrap">المتجر</Link>
+          <Show when="signed-in">
+            <Link href="/sell" className="text-xs font-medium text-foreground hover:text-primary whitespace-nowrap">بيع منتجاتك</Link>
+            <Link href="/orders" className="text-xs font-medium text-foreground hover:text-primary whitespace-nowrap">طلباتي</Link>
+          </Show>
+          {isAdmin && (
+            <Link href="/admin" className="text-xs font-bold text-secondary whitespace-nowrap">⚙️ لوحة التحكم</Link>
+          )}
         </div>
       </div>
     </nav>

@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * Yemen Store API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 
 export interface AdminStats {
@@ -13,4 +13,7 @@ export interface AdminStats {
   pendingOrders: number;
   totalCategories: number;
   recentOrdersCount: number;
+  totalUsers: number;
+  pendingProducts: number;
+  totalReports: number;
 }

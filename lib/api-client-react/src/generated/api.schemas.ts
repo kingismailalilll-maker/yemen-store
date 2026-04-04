@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * Yemen Store API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 export interface HealthStatus {
   status: string;
@@ -41,6 +41,12 @@ export interface Product {
   stock: number;
   featured: boolean;
   active: boolean;
+  approved: boolean;
+  sellerId?: string;
+  sellerEmail?: string;
+  sellerName?: string;
+  avgRating?: number;
+  reviewCount?: number;
   createdAt?: string;
 }
 
@@ -57,6 +63,62 @@ export interface CreateProductBody {
   stock: number;
   featured?: boolean;
   active?: boolean;
+}
+
+export interface Review {
+  id: number;
+  productId: number;
+  userId: string;
+  userEmail?: string;
+  userName?: string;
+  rating: number;
+  comment?: string;
+  createdAt?: string;
+}
+
+export interface CreateReviewBody {
+  /**
+   * @minimum 1
+   * @maximum 5
+   */
+  rating: number;
+  comment?: string;
+}
+
+export interface Report {
+  id: number;
+  productId: number;
+  userId: string;
+  userEmail?: string;
+  reason: string;
+  details?: string;
+  resolved: boolean;
+  createdAt?: string;
+}
+
+export interface CreateReportBody {
+  productId: number;
+  reason: string;
+  details?: string;
+}
+
+export interface UserProfile {
+  id: number;
+  clerkId: string;
+  email: string;
+  name?: string;
+  imageUrl?: string;
+  verified: boolean;
+  banned: boolean;
+  role: string;
+  createdAt?: string;
+  lastSeenAt?: string;
+  productCount?: number;
+  orderCount?: number;
+}
+
+export interface UpdateUserBody {
+  value: boolean;
 }
 
 export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus];
@@ -132,10 +194,15 @@ export interface AdminStats {
   pendingOrders: number;
   totalCategories: number;
   recentOrdersCount: number;
+  totalUsers: number;
+  pendingProducts: number;
+  totalReports: number;
 }
 
 export type ListProductsParams = {
   categoryId?: number;
   search?: string;
   featured?: boolean;
+  pending?: boolean;
+  sellerId?: string;
 };

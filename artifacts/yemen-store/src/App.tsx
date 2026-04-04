@@ -1,11 +1,12 @@
 import { useEffect, useRef } from "react";
-import { Switch, Route, Redirect, Router as WouterRouter, useLocation } from "wouter";
+import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { QueryClientProvider, useQueryClient } from "@tanstack/react-query";
-import { ClerkProvider, SignIn, SignUp, Show, useClerk } from "@clerk/react";
+import { ClerkProvider, SignIn, SignUp, useClerk, useUser } from "@clerk/react";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { CartProvider } from "@/lib/cartContext";
 import { queryClient } from "@/lib/queryClient";
+import { useUserSync } from "@/hooks/useUserSync";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
@@ -15,10 +16,14 @@ import ProductPage from "@/pages/ProductPage";
 import CartPage from "@/pages/CartPage";
 import CheckoutPage from "@/pages/CheckoutPage";
 import OrdersPage from "@/pages/OrdersPage";
+import SellPage from "@/pages/SellPage";
 import AdminDashboard from "@/pages/admin/AdminDashboard";
 import AdminProducts from "@/pages/admin/AdminProducts";
 import AdminCategories from "@/pages/admin/AdminCategories";
 import AdminOrders from "@/pages/admin/AdminOrders";
+import AdminUsers from "@/pages/admin/AdminUsers";
+import AdminReports from "@/pages/admin/AdminReports";
+import AdminPending from "@/pages/admin/AdminPending";
 import AdminLayout from "@/pages/admin/AdminLayout";
 import NotFound from "@/pages/not-found";
 
@@ -26,9 +31,7 @@ const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
-if (!clerkPubKey) {
-  throw new Error("Missing VITE_CLERK_PUBLISHABLE_KEY");
-}
+if (!clerkPubKey) throw new Error("Missing VITE_CLERK_PUBLISHABLE_KEY");
 
 function stripBase(path: string): string {
   return basePath && path.startsWith(basePath)
@@ -43,11 +46,6 @@ function SignInPage() {
         routing="path"
         path={`${basePath}/sign-in`}
         signUpUrl={`${basePath}/sign-up`}
-        appearance={{
-          elements: {
-            socialButtonsBlockButton__google: { display: "flex" },
-          }
-        }}
       />
     </div>
   );
@@ -84,31 +82,25 @@ function ClerkQueryInvalidator() {
   return null;
 }
 
-function HomeRedirect() {
-  return (
-    <>
-      <Show when="signed-in">
-        <HomePage />
-      </Show>
-      <Show when="signed-out">
-        <HomePage />
-      </Show>
-    </>
-  );
+function UserSyncEffect() {
+  useUserSync();
+  return null;
 }
 
 function AppRoutes() {
   return (
     <div className="flex flex-col min-h-screen">
       <Navbar />
+      <UserSyncEffect />
       <main className="flex-1">
         <Switch>
-          <Route path="/" component={HomeRedirect} />
+          <Route path="/" component={HomePage} />
           <Route path="/store" component={StorePage} />
           <Route path="/product/:id" component={ProductPage} />
           <Route path="/cart" component={CartPage} />
           <Route path="/checkout" component={CheckoutPage} />
           <Route path="/orders" component={OrdersPage} />
+          <Route path="/sell" component={SellPage} />
           <Route path="/sign-in/*?" component={SignInPage} />
           <Route path="/sign-up/*?" component={SignUpPage} />
           <Route path="/admin" component={() => (
@@ -122,6 +114,15 @@ function AppRoutes() {
           )} />
           <Route path="/admin/orders" component={() => (
             <AdminLayout><AdminOrders /></AdminLayout>
+          )} />
+          <Route path="/admin/users" component={() => (
+            <AdminLayout><AdminUsers /></AdminLayout>
+          )} />
+          <Route path="/admin/reports" component={() => (
+            <AdminLayout><AdminReports /></AdminLayout>
+          )} />
+          <Route path="/admin/pending" component={() => (
+            <AdminLayout><AdminPending /></AdminLayout>
           )} />
           <Route component={NotFound} />
         </Switch>

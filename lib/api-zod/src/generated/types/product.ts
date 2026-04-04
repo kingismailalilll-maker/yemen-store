@@ -3,7 +3,7 @@
  * Do not edit manually.
  * Api
  * Yemen Store API
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 
 export interface Product {
@@ -22,5 +22,11 @@ export interface Product {
   stock: number;
   featured: boolean;
   active: boolean;
+  approved: boolean;
+  sellerId?: string;
+  sellerEmail?: string;
+  sellerName?: string;
+  avgRating?: number;
+  reviewCount?: number;
   createdAt?: string;
 }
