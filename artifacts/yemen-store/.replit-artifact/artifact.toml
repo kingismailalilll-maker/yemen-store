@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "يمن ستور"
+version = "1.0.0"
+id = "artifacts/yemen-store"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23003
+
+[services.development]
+run = "pnpm --filter @workspace/yemen-store run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/yemen-store", "run", "build" ]
+publicDir = "artifacts/yemen-store/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23003"
+BASE_PATH = "/"
