@@ -1,12 +1,13 @@
 import { Link, useLocation } from "wouter";
 import { useUser } from "@clerk/react";
-import { LayoutDashboard, Package, Tag, ShoppingCart, Home, Users, Flag, Clock } from "lucide-react";
+import { LayoutDashboard, Package, Tag, ShoppingCart, Home, Users, Flag, Clock, Settings } from "lucide-react";
 import { type ReactNode } from "react";
 
 const ADMIN_EMAIL = "1ismaai0lll@gmail.com";
 
 const navItems = [
   { href: "/admin", label: "لوحة التحكم", icon: LayoutDashboard, exact: true },
+  { href: "/admin/settings", label: "إعدادات الموقع", icon: Settings },
   { href: "/admin/products", label: "المنتجات", icon: Package },
   { href: "/admin/pending", label: "منتجات معلقة", icon: Clock },
   { href: "/admin/categories", label: "الفئات", icon: Tag },

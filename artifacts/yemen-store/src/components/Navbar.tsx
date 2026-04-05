@@ -2,6 +2,7 @@ import { Link, useLocation } from "wouter";
 import { ShoppingCart, User, LogIn, LogOut, Store } from "lucide-react";
 import { useUser, useClerk, Show } from "@clerk/react";
 import { useCart } from "@/lib/cartContext";
+import { useSiteSettings } from "@/lib/siteSettings";
 
 const ADMIN_EMAIL = "1ismaai0lll@gmail.com";
 
@@ -9,9 +10,13 @@ export default function Navbar() {
   const { user } = useUser();
   const { signOut } = useClerk();
   const { totalItems } = useCart();
+  const { settings } = useSiteSettings();
   const [, navigate] = useLocation();
 
   const isAdmin = user?.primaryEmailAddress?.emailAddress === ADMIN_EMAIL;
+  const siteName = settings.site_name || "يمن ستور";
+  const logoText = settings.site_logo_text || "ي";
+  const logoUrl = settings.site_logo_url || "";
 
   return (
     <nav className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-border shadow-sm">
@@ -19,10 +24,14 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-16">
           <div className="flex items-center gap-5">
             <Link href="/" className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
-                <span className="text-white text-xs font-bold">ي</span>
-              </div>
-              <span className="text-xl font-bold text-primary">يمن ستور</span>
+              {logoUrl ? (
+                <img src={logoUrl} alt={siteName} className="w-8 h-8 object-contain rounded-full" />
+              ) : (
+                <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                  <span className="text-white text-xs font-bold">{logoText}</span>
+                </div>
+              )}
+              <span className="text-xl font-bold text-primary">{siteName}</span>
             </Link>
             <div className="hidden md:flex items-center gap-4">
               <Link href="/store" className="text-sm font-medium text-foreground hover:text-primary transition-colors">

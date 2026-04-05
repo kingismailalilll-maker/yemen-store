@@ -1,7 +1,12 @@
+import { useSiteSettings } from "@/lib/siteSettings";
+
 export default function WhatsAppButton() {
+  const { settings } = useSiteSettings();
+  const whatsapp = (settings.contact_whatsapp || "+967776836799").replace(/\D/g, "");
+
   return (
     <a
-      href="https://wa.me/967776836799"
+      href={`https://wa.me/${whatsapp}`}
       target="_blank"
       rel="noopener noreferrer"
       className="fixed bottom-6 left-6 z-50 w-14 h-14 bg-green-500 hover:bg-green-600 text-white rounded-full shadow-lg flex items-center justify-center transition-all hover:scale-110"

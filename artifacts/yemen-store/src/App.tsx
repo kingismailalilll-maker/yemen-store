@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { CartProvider } from "@/lib/cartContext";
 import { queryClient } from "@/lib/queryClient";
 import { useUserSync } from "@/hooks/useUserSync";
+import { SiteSettingsProvider } from "@/lib/siteSettings";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
@@ -24,6 +25,7 @@ import AdminOrders from "@/pages/admin/AdminOrders";
 import AdminUsers from "@/pages/admin/AdminUsers";
 import AdminReports from "@/pages/admin/AdminReports";
 import AdminPending from "@/pages/admin/AdminPending";
+import AdminSettings from "@/pages/admin/AdminSettings";
 import AdminLayout from "@/pages/admin/AdminLayout";
 import NotFound from "@/pages/not-found";
 
@@ -124,6 +126,9 @@ function AppRoutes() {
           <Route path="/admin/pending" component={() => (
             <AdminLayout><AdminPending /></AdminLayout>
           )} />
+          <Route path="/admin/settings" component={() => (
+            <AdminLayout><AdminSettings /></AdminLayout>
+          )} />
           <Route component={NotFound} />
         </Switch>
       </main>
@@ -145,12 +150,14 @@ function ClerkProviderWithRoutes() {
     >
       <QueryClientProvider client={queryClient}>
         <ClerkQueryInvalidator />
-        <CartProvider>
-          <TooltipProvider>
-            <AppRoutes />
-            <Toaster />
-          </TooltipProvider>
-        </CartProvider>
+        <SiteSettingsProvider>
+          <CartProvider>
+            <TooltipProvider>
+              <AppRoutes />
+              <Toaster />
+            </TooltipProvider>
+          </CartProvider>
+        </SiteSettingsProvider>
       </QueryClientProvider>
     </ClerkProvider>
   );
