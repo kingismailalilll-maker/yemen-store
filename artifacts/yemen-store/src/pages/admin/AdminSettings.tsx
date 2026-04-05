@@ -1,8 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useSiteSettings } from "@/lib/siteSettings";
 import { useToast } from "@/hooks/use-toast";
-import { Save, RotateCcw, Palette, Type, Image, Phone, Layout, Eye } from "lucide-react";
+import { Save, RotateCcw, Palette, Type, Image, Phone, Layout, Eye, Upload } from "lucide-react";
 import { Link } from "wouter";
+import { getApiUrl, getFileUrl } from "@/lib/api";
 
 const FONTS = ["Cairo", "Tajawal", "Amiri", "Noto Sans Arabic", "Readex Pro"];
 const RADII = [
@@ -98,6 +99,96 @@ function TextInput({ label, settingKey, value, onChange, placeholder, multiline 
           className="w-full px-4 py-2.5 border border-border rounded-xl bg-background focus:outline-none focus:ring-2 focus:ring-primary/30 text-sm"
         />
       )}
+    </div>
+  );
+}
+
+function SingleImageUploader({
+  label,
+  settingKey,
+  value,
+  onChange,
+  preview,
+}: {
+  label: string;
+  settingKey: string;
+  value: string;
+  onChange: (key: string, v: string) => void;
+  preview?: "logo" | "hero";
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleFile = async (file: File | null) => {
+    if (!file) return;
+    setUploading(true);
+    setError("");
+    try {
+      const fd = new FormData();
+      fd.append("images", file);
+      const res = await fetch(getApiUrl("/api/upload"), {
+        method: "POST",
+        credentials: "include",
+        body: fd,
+      });
+      if (!res.ok) {
+        const e = await res.json();
+        throw new Error(e.error || "فشل الرفع");
+      }
+      const { urls } = await res.json();
+      onChange(settingKey, urls[0]);
+    } catch (e: any) {
+      setError(e.message);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-2">
+      <label className="block text-sm font-medium text-foreground">{label}</label>
+      <div className="flex gap-2 items-start flex-wrap">
+        {value && (
+          preview === "logo" ? (
+            <img src={getFileUrl(value)} alt="logo" className="w-12 h-12 object-contain rounded-lg border border-border bg-muted" onError={e => (e.currentTarget.style.display = "none")} />
+          ) : (
+            <div className="rounded-xl overflow-hidden h-20 w-full bg-muted relative border border-border">
+              <img src={getFileUrl(value)} alt="bg" className="w-full h-full object-cover" onError={e => (e.currentTarget.style.display = "none")} />
+            </div>
+          )
+        )}
+        <div className="flex-1 flex flex-col gap-2">
+          <button
+            type="button"
+            onClick={() => inputRef.current?.click()}
+            disabled={uploading}
+            className="flex items-center gap-2 px-4 py-2.5 border-2 border-dashed border-border rounded-xl text-sm text-muted-foreground hover:border-primary hover:text-primary transition-colors disabled:opacity-50 w-full justify-center"
+          >
+            {uploading ? (
+              <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+            ) : (
+              <Upload size={16} />
+            )}
+            {uploading ? "جاري الرفع..." : "رفع صورة من الجهاز"}
+          </button>
+          <input
+            ref={inputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={e => handleFile(e.target.files?.[0] || null)}
+          />
+          <input
+            type="text"
+            value={value}
+            onChange={e => onChange(settingKey, e.target.value)}
+            placeholder="أو أدخل رابط الصورة..."
+            className="w-full px-3 py-2 border border-border rounded-xl bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+          />
+        </div>
+      </div>
+      {error && <p className="text-red-600 text-xs">{error}</p>}
     </div>
   );
 }
@@ -251,14 +342,13 @@ export default function AdminSettings() {
             <div className="space-y-4">
               <TextInput label="اسم الموقع" settingKey="site_name" value={local.site_name || ""} onChange={set} placeholder="يمن ستور" />
               <TextInput label="حرف الشعار (يظهر في الدائرة)" settingKey="site_logo_text" value={local.site_logo_text || ""} onChange={set} placeholder="ي" />
-              <TextInput label="رابط صورة الشعار (اختياري)" settingKey="site_logo_url" value={local.site_logo_url || ""} onChange={set} placeholder="https://..." />
-
-              {local.site_logo_url && (
-                <div className="flex items-center gap-3 p-3 bg-muted rounded-xl">
-                  <img src={local.site_logo_url} alt="logo" className="w-12 h-12 object-contain rounded-lg" onError={e => (e.currentTarget.style.display = "none")} />
-                  <span className="text-sm text-muted-foreground">معاينة الشعار</span>
-                </div>
-              )}
+              <SingleImageUploader
+                label="صورة الشعار"
+                settingKey="site_logo_url"
+                value={local.site_logo_url || ""}
+                onChange={set}
+                preview="logo"
+              />
             </div>
           </>
         )}
@@ -274,14 +364,13 @@ export default function AdminSettings() {
               <TextInput label="النص التوضيحي" settingKey="hero_subtitle" value={local.hero_subtitle || ""} onChange={set} placeholder="اكتشف..." multiline />
               <TextInput label="نص زر التسوق" settingKey="hero_btn_shop" value={local.hero_btn_shop || ""} onChange={set} placeholder="تسوق الآن" />
               <TextInput label="نص زر التواصل" settingKey="hero_btn_contact" value={local.hero_btn_contact || ""} onChange={set} placeholder="تواصل معنا" />
-              <TextInput label="رابط صورة خلفية Hero (اختياري)" settingKey="hero_bg_image" value={local.hero_bg_image || ""} onChange={set} placeholder="https://..." />
-
-              {local.hero_bg_image && (
-                <div className="rounded-xl overflow-hidden h-32 bg-muted relative">
-                  <img src={local.hero_bg_image} alt="bg" className="w-full h-full object-cover" onError={e => (e.currentTarget.style.display = "none")} />
-                  <div className="absolute inset-0 flex items-center justify-center text-white font-bold text-sm bg-black/20">معاينة الخلفية</div>
-                </div>
-              )}
+              <SingleImageUploader
+                label="صورة خلفية القسم الرئيسي (اختياري)"
+                settingKey="hero_bg_image"
+                value={local.hero_bg_image || ""}
+                onChange={set}
+                preview="hero"
+              />
 
               <ColorPicker label="لون خلفية Hero" settingKey="hero_bg_color" value={local.hero_bg_color || "156 80% 25%"} onChange={set} />
             </div>

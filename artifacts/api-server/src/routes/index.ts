@@ -8,6 +8,7 @@ import reviewsRouter from "./reviews";
 import reportsRouter from "./reports";
 import usersRouter from "./users";
 import settingsRouter from "./settings";
+import uploadRouter from "./upload";
 
 const router: IRouter = Router();
 
@@ -20,5 +21,6 @@ router.use("/reviews", reviewsRouter);
 router.use("/reports", reportsRouter);
 router.use("/users", usersRouter);
 router.use("/settings", settingsRouter);
+router.use("/upload", uploadRouter);
 
 export default router;
